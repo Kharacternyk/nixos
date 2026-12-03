@@ -31,6 +31,12 @@ alt + o
 alt + p
     chromium
 
+alt + shift + p
+    chromium-green
+
+alt + ctrl + p
+    chromium-terracotta
+
 alt + bracketleft
     thunar
 

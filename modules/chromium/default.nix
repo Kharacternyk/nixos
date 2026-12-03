@@ -7,74 +7,31 @@
   ...
 }:
 let
-  inherit (pkgs) chromium;
-  browserConfig = {
-    inherit pkgs;
-    hintKeys = "asdfghjkl";
-    scrollStep = 80;
-    searchUrl = "https://unduck.link/?q=";
-    startPage = "https://wortschatz.link";
+  searchUrl = "https://unduck.link/?q=";
+  profiles = pkgs.callPackage ./profiles.nix { };
+  qbiumPackages = pkgs.callPackage ./qbium.nix {
+    inherit qbium searchUrl ublock-origin-lite;
+    inherit (profiles) withTheme;
   };
-  qbium' = qbium.lib.mkQbium browserConfig;
-  ublock = pkgs.callPackage ./ublock-origin-lite.nix {
-    src = ublock-origin-lite;
-  };
-  launcher = pkgs.writeShellScriptBin "qbium" ''
-    profile="''${XDG_CONFIG_HOME:-$HOME/.config}/chromium-keyboard"
-
-    if [ "$#" -eq 0 ]; then
-      set -- ${lib.escapeShellArg browserConfig.startPage}
-    fi
-    case "$1" in
-      http://*|https://*) ;;
-      *) exit 1 ;;
-    esac
-
-    # Keep compiled filter rules only for this browser's lifetime.
-    exec ${lib.getExe pkgs.bubblewrap} \
-      --dev-bind / / \
-      --tmpfs ${ublock}/_metadata \
-      -- ${lib.getExe chromium} \
-      --user-data-dir="$profile" \
-      --load-extension=${qbium'},${ublock} \
-      --new-window "$1"
-  '';
 in
 lib.optionalAttrs (host ? hasScreen) {
-  environment.systemPackages = [
-    (pkgs.makeDesktopItem {
-      desktopName = "Qbium";
-      exec = "${lib.getExe launcher} %u";
-      mimeTypes = [
-        "x-scheme-handler/http"
-        "x-scheme-handler/https"
-      ];
-      name = "qbium";
-    })
-    launcher
-    chromium
-  ];
+  environment = {
+    etc."${profiles.policyDir}/10-theme.json".text = builtins.toJSON {
+      BrowserThemeColor = "#FFDB68";
+    };
+    systemPackages = [
+      qbiumPackages.desktopItem
+      qbiumPackages.launcher
+      pkgs.chromium
+      (profiles.chromiumProfile "chromium-green" "#A5DA17")
+      (profiles.chromiumProfile "chromium-terracotta" "#CF7258")
+    ];
+  };
   programs.chromium = {
     defaultSearchProviderEnabled = true;
-    defaultSearchProviderSearchURL = "${browserConfig.searchUrl}{searchTerms}";
+    defaultSearchProviderSearchURL = "${searchUrl}{searchTerms}";
     enable = true;
-    extraOpts = {
-      AutoplayAllowed = false;
-      BlockThirdPartyCookies = true;
-      BrowserSignin = 0;
-      DefaultGeolocationSetting = 2;
-      DefaultNotificationsSetting = 2;
-      DownloadDirectory = "\${user_home}/new";
-      PasswordManagerEnabled = false;
-      PromptForDownloadLocation = false;
-      SpellcheckEnabled = true;
-      SpellcheckLanguage = [
-        "en-US"
-        "uk"
-      ];
-      SyncDisabled = true;
-      WebRtcIPHandling = "default_public_interface_only";
-    };
-    initialPrefs = lib.importJSON ./initial-preferences.json;
+    extraOpts = import ./policies.nix;
+    initialPrefs = import ./initial-preferences.nix;
   };
 }
