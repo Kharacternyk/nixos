@@ -6,7 +6,6 @@
   writeTextDir,
 }:
 let
-  policyDir = "/etc/chromium/policies/managed";
   themes = import ./themes.nix;
 in
 rec {
@@ -20,18 +19,24 @@ rec {
   withTheme =
     theme:
     let
-      policy = lib.pipe themes.${theme} [
+      policy = lib.pipe themes.${theme}.color [
         (color: {
           BrowserThemeColor = color;
         })
         builtins.toJSON
-        (writeTextDir "20-theme.json")
+        (writeTextDir "policies/managed/20-theme.json")
+      ];
+      preferences = lib.pipe themes.${theme}.variant [
+        (import ./initial-preferences.nix)
+        builtins.toJSON
+        (writeTextDir "initial_preferences")
       ];
     in
     lib.concatStringsSep " " [
       "${lib.getExe bubblewrap} --dev-bind / /"
-      "--overlay-src ${policyDir}"
+      "--overlay-src /etc/chromium"
       "--overlay-src ${policy}"
-      "--ro-overlay ${policyDir}"
+      "--overlay-src ${preferences}"
+      "--ro-overlay /etc/chromium"
     ];
 }
