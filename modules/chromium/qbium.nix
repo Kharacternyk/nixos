@@ -35,10 +35,6 @@ rec {
     if [ "$#" -eq 0 ]; then
       set -- ${lib.escapeShellArg browserConfig.startPage}
     fi
-    case "$1" in
-      http://*|https://*) ;;
-      *) exit 1 ;;
-    esac
 
     exec ${withTheme "grey"} \
       --tmpfs ${ublock}/_metadata \
