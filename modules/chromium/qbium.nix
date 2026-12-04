@@ -30,7 +30,7 @@ rec {
     name = "qbium";
   };
   launcher = pkgs.writeShellScriptBin "qbium" ''
-    profile="''${XDG_CONFIG_HOME:-$HOME/.config}/chromium-keyboard"
+    profile="''${XDG_CONFIG_HOME:-$HOME/.config}/chromium-qbium"
 
     if [ "$#" -eq 0 ]; then
       set -- ${lib.escapeShellArg browserConfig.startPage}
@@ -40,7 +40,7 @@ rec {
       *) exit 1 ;;
     esac
 
-    exec ${withTheme "#CFC9CD"} \
+    exec ${withTheme "grey"} \
       --tmpfs ${ublock}/_metadata \
       -- ${lib.getExe chromium} \
       --user-data-dir="$profile" \

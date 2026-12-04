@@ -5,19 +5,22 @@
   writeShellScriptBin,
   writeTextDir,
 }:
+let
+  policyDir = "/etc/chromium/policies/managed";
+  themes = import ./themes.nix;
+in
 rec {
   chromiumProfile =
-    name: color:
-    writeShellScriptBin name ''
-      exec ${withTheme color} -- ${lib.getExe chromium} \
-        --user-data-dir="''${XDG_CONFIG_HOME:-$HOME/.config}/${name}" \
+    theme:
+    writeShellScriptBin "chromium-${theme}" ''
+      exec ${withTheme theme} -- ${lib.getExe chromium} \
+        --user-data-dir="''${XDG_CONFIG_HOME:-$HOME/.config}/chromium-${theme}" \
         --new-window "$@"
     '';
-  policyDir = "chromium/policies/managed";
   withTheme =
-    color:
+    theme:
     let
-      policy = lib.pipe color [
+      policy = lib.pipe themes.${theme} [
         (color: {
           BrowserThemeColor = color;
         })
@@ -27,8 +30,8 @@ rec {
     in
     lib.concatStringsSep " " [
       "${lib.getExe bubblewrap} --dev-bind / /"
-      "--overlay-src /etc/${policyDir}"
+      "--overlay-src ${policyDir}"
       "--overlay-src ${policy}"
-      "--ro-overlay /etc/${policyDir}"
+      "--ro-overlay ${policyDir}"
     ];
 }

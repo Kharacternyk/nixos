@@ -12,6 +12,7 @@
   BackgroundModeEnabled = false;
   BlockThirdPartyCookies = true;
   BrowserSignin = 0;
+  DefaultBrowserSettingEnabled = false;
   DefaultGeolocationSetting = 2;
   DefaultJavaScriptOptimizerSetting = 1;
   DefaultNotificationsSetting = 2;

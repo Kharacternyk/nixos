@@ -15,18 +15,13 @@ let
   };
 in
 lib.optionalAttrs (host ? hasScreen) {
-  environment = {
-    etc."${profiles.policyDir}/10-theme.json".text = builtins.toJSON {
-      BrowserThemeColor = "#FFDB68";
-    };
-    systemPackages = [
-      qbiumPackages.desktopItem
-      qbiumPackages.launcher
-      pkgs.chromium
-      (profiles.chromiumProfile "chromium-green" "#A5DA17")
-      (profiles.chromiumProfile "chromium-terracotta" "#CF7258")
-    ];
-  };
+  environment.systemPackages = [
+    qbiumPackages.desktopItem
+    qbiumPackages.launcher
+    (profiles.chromiumProfile "citron")
+    (profiles.chromiumProfile "green")
+    (profiles.chromiumProfile "apricot")
+  ];
   programs.chromium = {
     defaultSearchProviderEnabled = true;
     defaultSearchProviderSearchURL = "${searchUrl}{searchTerms}";
