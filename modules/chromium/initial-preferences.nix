@@ -1,10 +1,9 @@
-variant: {
+{
   autofill = {
     credit_card_enabled = false;
     email_verification_enabled = false;
     profile_enabled = false;
   };
-  browser.theme.color_variant2 = variant;
   credentials_enable_autosignin = false;
   enable_do_not_track = false;
   intl.selected_languages = "en-US,en";

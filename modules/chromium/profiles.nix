@@ -19,24 +19,18 @@ rec {
   withTheme =
     theme:
     let
-      policy = lib.pipe themes.${theme}.color [
+      policy = lib.pipe themes.${theme} [
         (color: {
           BrowserThemeColor = color;
         })
         builtins.toJSON
-        (writeTextDir "policies/managed/20-theme.json")
-      ];
-      preferences = lib.pipe themes.${theme}.variant [
-        (import ./initial-preferences.nix)
-        builtins.toJSON
-        (writeTextDir "initial_preferences")
+        (writeTextDir "policies/managed/theme.json")
       ];
     in
     lib.concatStringsSep " " [
       "${lib.getExe bubblewrap} --dev-bind / /"
       "--overlay-src /etc/chromium"
       "--overlay-src ${policy}"
-      "--overlay-src ${preferences}"
       "--ro-overlay /etc/chromium"
     ];
 }

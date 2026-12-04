@@ -27,5 +27,6 @@ lib.optionalAttrs (host ? hasScreen) {
     defaultSearchProviderSearchURL = "${searchUrl}{searchTerms}";
     enable = true;
     extraOpts = import ./policies.nix;
+    initialPrefs = import ./initial-preferences.nix;
   };
 }
